@@ -76,11 +76,11 @@ class MessageApiIntegrationTest {
 
         mvc.perform(get("/api/public/messages"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2))
-                .andExpect(jsonPath("$[0].content").value("Chào OnlyBepi"))
-                .andExpect(jsonPath("$[1].content").value("Lời nhắn thứ nhất"))
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[0].content").value("Chào OnlyBepi"))
+                .andExpect(jsonPath("$.items[1].content").value("Lời nhắn thứ nhất"))
                 // Không lộ owner_id ra ngoài
-                .andExpect(jsonPath("$[0].ownerId").doesNotExist());
+                .andExpect(jsonPath("$.items[0].ownerId").doesNotExist());
     }
 
     @Test
@@ -88,14 +88,14 @@ class MessageApiIntegrationTest {
         postAs(alice, "Của Alice");
 
         mvc.perform(get("/api/public/messages"))
-                .andExpect(jsonPath("$[0].mine").value(false))
-                .andExpect(jsonPath("$[0].canDelete").value(false));
+                .andExpect(jsonPath("$.items[0].mine").value(false))
+                .andExpect(jsonPath("$.items[0].canDelete").value(false));
         mvc.perform(get("/api/public/messages").with(bearer(alice)))
-                .andExpect(jsonPath("$[0].mine").value(true))
-                .andExpect(jsonPath("$[0].canDelete").value(true));
+                .andExpect(jsonPath("$.items[0].mine").value(true))
+                .andExpect(jsonPath("$.items[0].canDelete").value(true));
         mvc.perform(get("/api/public/messages").with(bearer(bob)))
-                .andExpect(jsonPath("$[0].mine").value(false))
-                .andExpect(jsonPath("$[0].canDelete").value(false));
+                .andExpect(jsonPath("$.items[0].mine").value(false))
+                .andExpect(jsonPath("$.items[0].canDelete").value(false));
     }
 
     @Test
@@ -104,7 +104,7 @@ class MessageApiIntegrationTest {
 
         mvc.perform(delete("/api/messages/{id}", id).with(bearer(alice))).andExpect(status().isNoContent());
         mvc.perform(get("/api/public/messages"))
-                .andExpect(jsonPath("$.length()").value(0));
+                .andExpect(jsonPath("$.items.length()").value(0));
     }
 
     /** Lời nhắn của người khác: trả 404 như không tồn tại và không bị xoá (auth-rules mục 5). */
@@ -116,7 +116,7 @@ class MessageApiIntegrationTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404));
         mvc.perform(get("/api/public/messages"))
-                .andExpect(jsonPath("$.length()").value(1));
+                .andExpect(jsonPath("$.items.length()").value(1));
     }
 
     @Test
@@ -128,7 +128,7 @@ class MessageApiIntegrationTest {
                 .sign();
 
         mvc.perform(get("/api/public/messages").with(bearer(moderator)))
-                .andExpect(jsonPath("$[0].canDelete").value(true));
+                .andExpect(jsonPath("$.items[0].canDelete").value(true));
         mvc.perform(delete("/api/messages/{id}", id).with(bearer(moderator))).andExpect(status().isNoContent());
     }
 
@@ -168,28 +168,64 @@ class MessageApiIntegrationTest {
     }
 
     @Test
-    void limitIsCapped() throws Exception {
+    void messagesArePagedNewestFirst() throws Exception {
+        for (int i = 1; i <= 12; i++) {
+            postAs(alice, "Tin " + i);
+        }
+
+        mvc.perform(get("/api/public/messages?page=1&size=5"))
+                .andExpect(jsonPath("$.items.length()").value(5))
+                .andExpect(jsonPath("$.items[0].content").value("Tin 12"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(5))
+                .andExpect(jsonPath("$.totalItems").value(12))
+                .andExpect(jsonPath("$.totalPages").value(3));
+        mvc.perform(get("/api/public/messages?page=3&size=5"))
+                .andExpect(jsonPath("$.items.length()").value(2))
+                .andExpect(jsonPath("$.items[1].content").value("Tin 1"));
+        // Trang vượt quá: danh sách rỗng, vẫn có tổng số trang để frontend quay về trang cuối
+        mvc.perform(get("/api/public/messages?page=9&size=5"))
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.totalPages").value(3));
+    }
+
+    @Test
+    void pageAndSizeAreClamped() throws Exception {
         for (int i = 0; i < 3; i++) {
             postAs(alice, "Tin " + i);
         }
-        mvc.perform(get("/api/public/messages?limit=2"))
-                .andExpect(jsonPath("$.length()").value(2));
-        mvc.perform(get("/api/public/messages?limit=0"))
-                .andExpect(jsonPath("$.length()").value(1));
+        // Mặc định 10 mỗi trang, trang 1
+        mvc.perform(get("/api/public/messages"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(10));
+        mvc.perform(get("/api/public/messages?page=0&size=0"))
+                .andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.size").value(1))
+                .andExpect(jsonPath("$.items.length()").value(1));
+        mvc.perform(get("/api/public/messages?size=1000"))
+                .andExpect(jsonPath("$.size").value(50));
     }
 
-    /** Chống N+1: lấy danh sách chỉ một câu SQL, không tăng theo số lời nhắn. */
     @Test
-    void listingUsesOneQuery() throws Exception {
+    void emptyGuestbookHasNoPages() throws Exception {
+        mvc.perform(get("/api/public/messages"))
+                .andExpect(jsonPath("$.items.length()").value(0))
+                .andExpect(jsonPath("$.totalItems").value(0))
+                .andExpect(jsonPath("$.totalPages").value(0));
+    }
+
+    /** Chống N+1: một trang chỉ tốn một câu lấy dữ liệu + một câu đếm, không tăng theo số lời nhắn. */
+    @Test
+    void listingDoesNotCauseNPlusOneQueries() throws Exception {
         for (int i = 0; i < 8; i++) {
             postAs(i % 2 == 0 ? alice : bob, "Tin " + i);
         }
         Statistics stats = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
 
         stats.clear();
-        mvc.perform(get("/api/public/messages").with(bearer(alice)))
-                .andExpect(jsonPath("$.length()").value(8));
-        assertThat(stats.getPrepareStatementCount()).isEqualTo(1);
+        mvc.perform(get("/api/public/messages?size=5").with(bearer(alice)))
+                .andExpect(jsonPath("$.items.length()").value(5));
+        assertThat(stats.getPrepareStatementCount()).isEqualTo(2);
     }
 
     private ResultActions postAs(String token, String content) throws Exception {

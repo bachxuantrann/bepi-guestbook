@@ -13,8 +13,8 @@ const schema = z.object({
 })
 type FormValues = z.infer<typeof schema>
 
-/** Ô viết lời nhắn. Chưa đăng nhập thì mời đăng nhập. */
-export function Composer() {
+/** Ô viết lời nhắn. Chưa đăng nhập thì mời đăng nhập. Gửi xong gọi `onPosted` (về trang 1 để thấy lời nhắn mới). */
+export function Composer({ onPosted }: { onPosted: () => void }) {
   const auth = useAuth()
   const queryClient = useQueryClient()
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { content: '' } })
@@ -24,6 +24,7 @@ export function Composer() {
     mutationFn: (values: FormValues) => messagesApi.post(values.content),
     onSuccess: () => {
       form.reset()
+      onPosted()
       void queryClient.invalidateQueries({ queryKey: ['messages'] })
     },
     onError: (error) => {

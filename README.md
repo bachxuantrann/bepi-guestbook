@@ -35,7 +35,7 @@ pnpm check                 # kiểm tra kiểu
 
 | Endpoint | Ai gọi được | Ghi chú |
 |---|---|---|
-| `GET /api/public/messages?limit=` | Ai cũng được | Mới nhất trước, tối đa 100. Gửi kèm token thì có `mine`, `canDelete` đúng với người xem |
+| `GET /api/public/messages?page=&size=` | Ai cũng được | Phân trang, mới nhất trước. `page` đếm từ 1, `size` 1–50 (mặc định 10). Trả `{ items, page, size, totalItems, totalPages }`. Gửi kèm token thì có `mine`, `canDelete` đúng với người xem |
 | `POST /api/messages` | Đã đăng nhập | `{ "content": "..." }`, 1–500 ký tự. Tên người viết lấy từ token |
 | `DELETE /api/messages/{id}` | Chủ lời nhắn, client role `moderator` của `guestbook-api`, hoặc realm role `admin` | Không đủ quyền thì trả **404** như không tồn tại |
 | `GET /api/me` | Đã đăng nhập | `sub`, tên, email, role |

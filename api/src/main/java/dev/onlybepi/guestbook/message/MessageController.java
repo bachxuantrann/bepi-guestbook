@@ -1,10 +1,10 @@
 package dev.onlybepi.guestbook.message;
 
+import dev.onlybepi.guestbook.message.MessageDtos.MessagePage;
 import dev.onlybepi.guestbook.message.MessageDtos.MessageView;
 import dev.onlybepi.guestbook.message.MessageDtos.NewMessage;
 import jakarta.validation.Valid;
 import java.net.URI;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -22,10 +22,16 @@ class MessageController {
 
     private final MessageService service;
 
-    /** Công khai. Gửi kèm token (không bắt buộc) thì biết lời nhắn nào của mình, nào xoá được. */
+    /**
+     * Công khai, phân trang ({@code page} đếm từ 1, {@code size} 1–50). Gửi kèm token (không bắt buộc) thì
+     * biết lời nhắn nào của mình, nào xoá được.
+     */
     @GetMapping("/api/public/messages")
-    List<MessageView> list(@RequestParam(defaultValue = "50") int limit, Authentication authentication) {
-        return service.latest(limit, Viewer.from(authentication));
+    MessagePage list(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Authentication authentication) {
+        return service.page(page, size, Viewer.from(authentication));
     }
 
     @PostMapping("/api/messages")

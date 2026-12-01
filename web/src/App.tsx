@@ -6,12 +6,14 @@ import { Composer } from './components/composer'
 import { MessageList } from './components/message-list'
 import { meApi } from './lib/api'
 import { clearSigninRetry, shouldRetrySignin, userManager } from './lib/auth'
+import { usePageParam } from './lib/use-page-param'
 
 const SHOWCASE_URL = (import.meta.env.VITE_SHOWCASE_URL ?? 'http://localhost:4321').replace(/\/$/, '')
 
 export function App() {
   const auth = useAuth()
   const silentTried = useRef(false)
+  const [page, setPage] = usePageParam()
 
   // Mở trang: hỏi Keycloak ngầm (iframe, prompt=none). Đã đăng nhập ở app OnlyBepi khác thì có người dùng ngay.
   useEffect(() => {
@@ -65,8 +67,8 @@ export function App() {
           </p>
         )}
 
-        <Composer />
-        <MessageList viewerKey={sub} />
+        <Composer onPosted={() => setPage(1)} />
+        <MessageList viewerKey={sub} page={page} onPageChange={setPage} />
       </main>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 font-mono text-xs text-muted">

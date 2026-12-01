@@ -13,6 +13,17 @@ export interface Message {
   canDelete: boolean
 }
 
+/** Một trang lời nhắn. `page` đếm từ 1; `totalPages` = 0 khi chưa có lời nhắn nào. */
+export interface MessagePage {
+  items: Message[]
+  page: number
+  size: number
+  totalItems: number
+  totalPages: number
+}
+
+export const PAGE_SIZE = 10
+
 export interface Me {
   sub: string
   username: string | null
@@ -65,7 +76,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const messagesApi = {
-  list: () => request<Message[]>('/api/public/messages?limit=100'),
+  list: (page: number) => request<MessagePage>(`/api/public/messages?page=${page}&size=${PAGE_SIZE}`),
   post: (content: string) => request<Message>('/api/messages', { method: 'POST', body: JSON.stringify({ content }) }),
   remove: (id: number) => request<void>(`/api/messages/${id}`, { method: 'DELETE' }),
 }

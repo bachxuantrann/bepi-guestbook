@@ -1,11 +1,12 @@
 package dev.onlybepi.guestbook.message;
 
 import dev.onlybepi.guestbook.common.ApiErrors;
+import dev.onlybepi.guestbook.message.MessageDtos.MessagePage;
 import dev.onlybepi.guestbook.message.MessageDtos.MessageView;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,16 +16,25 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 class MessageService {
 
-    static final int MAX_LIMIT = 100;
+    static final int MAX_SIZE = 50;
 
     private final MessageRepository messages;
     private final Clock clock;
 
-    List<MessageView> latest(int limit, Viewer viewer) {
-        int size = Math.clamp(limit, 1, MAX_LIMIT);
-        return messages.findLatest(PageRequest.of(0, size)).stream()
-                .map(m -> MessageView.of(m, viewer))
-                .toList();
+    /**
+     * Trang {@code page} (đếm từ 1), mỗi trang {@code size} lời nhắn (1–50).
+     * Trang quá số trang hiện có thì trả danh sách rỗng kèm tổng số trang để frontend quay về trang cuối.
+     */
+    MessagePage page(int page, int size, Viewer viewer) {
+        int pageNumber = Math.max(page, 1);
+        int pageSize = Math.clamp(size, 1, MAX_SIZE);
+        Page<Message> result = messages.findPage(PageRequest.of(pageNumber - 1, pageSize));
+        return new MessagePage(
+                result.map(m -> MessageView.of(m, viewer)).getContent(),
+                pageNumber,
+                pageSize,
+                result.getTotalElements(),
+                result.getTotalPages());
     }
 
     @Transactional
