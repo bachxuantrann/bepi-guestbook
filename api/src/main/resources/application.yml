@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: guestbook-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/guestbook}
+    username: ${DB_USERNAME:guestbook}
+    password: ${DB_PASSWORD:guestbook}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schema do Flyway quản lý; Hibernate chỉ kiểm tra cho khớp
+      ddl-auto: validate
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Realm onlybepi của Keycloak, dùng chung cho mọi project của OnlyBepi
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/onlybepi}
+          # Bắt buộc: token phải dành cho API này, token của project khác bị từ chối
+          audiences: ${guestbook.security.api-client-id}
+
+server:
+  port: ${SERVER_PORT:8081}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+guestbook:
+  security:
+    # Client Keycloak đại diện cho API này: audience của token và nơi chứa client role moderator
+    api-client-id: guestbook-api
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5174}

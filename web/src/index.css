@@ -1,0 +1,104 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/unbounded';
+@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+@import '@fontsource/be-vietnam-pro/latin-400.css';
+@import '@fontsource/be-vietnam-pro/latin-600.css';
+
+/* Cùng bộ màu "Neon lab" với Showcase của OnlyBepi */
+:root {
+  --bg: #07061a;
+  --surface: rgb(255 255 255 / 0.045);
+  --sunk: rgb(255 255 255 / 0.06);
+  --fg: #eeebff;
+  --muted: #a19cc9;
+  --line: rgb(167 139 250 / 0.16);
+  --line-strong: rgb(167 139 250 / 0.34);
+  --accent: #a78bfa;
+  --accent-strong: #7c6cff;
+  --accent-soft: rgb(167 139 250 / 0.14);
+  --pink: #f472b6;
+  --lab: #22d3ee;
+  --danger: #fb7185;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunk: var(--sunk);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-pink: var(--pink);
+  --color-lab: var(--lab);
+  --color-danger: var(--danger);
+
+  --font-display: 'Unbounded Variable', 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-fg antialiased;
+    line-height: 1.65;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(124 108 255 / 0.28), transparent 60%),
+      radial-gradient(45rem 35rem at -10% 20%, rgb(244 114 182 / 0.12), transparent 60%),
+      linear-gradient(rgb(167 139 250 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(167 139 250 / 0.05) 1px, transparent 1px);
+    background-size:
+      auto,
+      auto,
+      44px 44px,
+      44px 44px;
+    background-attachment: fixed;
+  }
+  h1,
+  h2 {
+    @apply font-display;
+    text-wrap: balance;
+    line-height: 1.15;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+/* Khung nút dùng chung (khai báo bằng @utility để @apply được trong Tailwind 4) */
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@layer components {
+  .glass {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+  }
+  .text-gradient {
+    background: linear-gradient(90deg, var(--accent), var(--pink));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-block: 0.1em 0.2em;
+    margin-block: -0.1em -0.2em;
+  }
+  .btn-primary {
+    @apply btn text-white;
+    background: linear-gradient(90deg, var(--accent-strong), var(--pink));
+    box-shadow: 0 0 18px rgb(124 108 255 / 0.35);
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 0 26px rgb(124 108 255 / 0.55);
+  }
+  .btn-ghost {
+    @apply btn border border-line bg-sunk text-muted hover:border-line-strong hover:text-fg;
+  }
+}
