@@ -31,6 +31,11 @@ management:
     web:
       exposure:
         include: health
+      # Frontend hỏi /actuator/health để hiện màn hình "tạm dừng" khi máy chủ lỗi.
+      # Actuator không dùng CORS của WebConfig nên khai báo riêng ở đây, cùng danh sách origin, chỉ GET.
+      cors:
+        allowed-origins: ${guestbook.cors.allowed-origins}
+        allowed-methods: GET
 
 springdoc:
   swagger-ui:

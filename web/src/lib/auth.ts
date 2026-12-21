@@ -59,3 +59,16 @@ export function shouldRetrySignin(error: Error): boolean {
 export function clearSigninRetry(): void {
   sessionStorage.removeItem(RETRY_KEY)
 }
+
+/** Lỗi đăng nhập của oidc-client-ts là tiếng Anh: đổi thành câu tiếng Việt cho người dùng. */
+export function signinErrorMessage(error: Error): string {
+  const text = error.message.toLowerCase()
+  if (text.includes('failed to fetch') || text.includes('network')) {
+    return 'Không kết nối được máy chủ đăng nhập OnlyBepi, thử lại sau ít phút.'
+  }
+  if (text.includes('no matching state') || text.includes('state')) {
+    return 'Phiên đăng nhập đã hết hạn, hãy bấm Đăng nhập lại.'
+  }
+  if (text.includes('access_denied')) return 'Bạn đã huỷ đăng nhập.'
+  return 'Không đăng nhập được, hãy thử lại.'
+}

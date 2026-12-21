@@ -166,6 +166,22 @@ class SecurityIntegrationTest {
                 .andExpect(status().isForbidden());
     }
 
+    /** Frontend hỏi máy chủ còn chạy không (màn hình "tạm dừng"); chỉ GET, chỉ đúng origin. */
+    @Test
+    void corsAllowsFrontendToReadHealthOnly() throws Exception {
+        mvc.perform(get("/actuator/health").header(HttpHeaders.ORIGIN, "http://localhost:5174"))
+                .andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "http://localhost:5174"));
+
+        mvc.perform(get("/actuator/health").header(HttpHeaders.ORIGIN, "http://evil.example"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(options("/actuator/health")
+                        .header(HttpHeaders.ORIGIN, "http://localhost:5174")
+                        .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+                .andExpect(status().isForbidden());
+    }
+
     private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder postMessage() {
         return post("/api/messages").contentType(MediaType.APPLICATION_JSON).content(NEW_MESSAGE);
     }

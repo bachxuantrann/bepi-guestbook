@@ -4,8 +4,9 @@ import { hasAuthParams, useAuth } from 'react-oidc-context'
 import { AuthControls } from './components/auth-controls'
 import { Composer } from './components/composer'
 import { MessageList } from './components/message-list'
-import { meApi } from './lib/api'
-import { clearSigninRetry, shouldRetrySignin, userManager } from './lib/auth'
+import { Outage } from './components/outage'
+import { checkServer, meApi } from './lib/api'
+import { clearSigninRetry, shouldRetrySignin, signinErrorMessage, userManager } from './lib/auth'
 import { usePageParam } from './lib/use-page-param'
 
 const SHOWCASE_URL = (import.meta.env.VITE_SHOWCASE_URL ?? 'http://localhost:4321').replace(/\/$/, '')
@@ -32,6 +33,16 @@ export function App() {
 
   // Đăng xuất ở tab hoặc app OnlyBepi khác (monitorSession): bỏ token, quay về chế độ khách
   useEffect(() => auth.events.addUserSignedOut(() => void auth.removeUser()), [auth])
+
+  // Máy chủ còn chạy không: lỗi thì thay form và danh sách bằng màn hình "tạm dừng" (components/outage.tsx).
+  // Gọi API lỗi vì mất kết nối thì main.tsx cho hỏi lại ngay, không đợi tới lượt 30 giây.
+  const server = useQuery({
+    queryKey: ['server'],
+    queryFn: checkServer,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  })
 
   const sub = auth.user?.profile.sub ?? null
   const me = useQuery({ queryKey: ['me', sub], queryFn: meApi.get, enabled: !!sub, staleTime: 60_000 })
@@ -63,12 +74,22 @@ export function App() {
 
         {auth.error && !auth.isAuthenticated && (
           <p role="alert" className="mb-6 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm">
-            Không đăng nhập được: {auth.error.message}
+            {signinErrorMessage(auth.error)}
           </p>
         )}
 
-        <Composer onPosted={() => setPage(1)} />
-        <MessageList viewerKey={sub} page={page} onPageChange={setPage} />
+        {server.isError ? (
+          <Outage
+            statusUrl={`${SHOWCASE_URL}/status`}
+            retrying={server.isFetching}
+            onRetry={() => void server.refetch()}
+          />
+        ) : (
+          <>
+            <Composer onPosted={() => setPage(1)} />
+            <MessageList viewerKey={sub} page={page} onPageChange={setPage} />
+          </>
+        )}
       </main>
 
       <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-6 font-mono text-xs text-muted">
