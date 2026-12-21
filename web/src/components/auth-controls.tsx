@@ -41,14 +41,14 @@ export function AuthControls({ isModerator }: { isModerator: boolean }) {
         aria-expanded={open}
         aria-label={`Tài khoản: ${name}`}
         onClick={() => setOpen((v) => !v)}
-        className="flex size-9 items-center justify-center rounded-full border border-line-strong bg-accent-soft font-mono text-xs font-bold text-accent transition hover:shadow-[0_0_12px_var(--accent-soft)]"
+        className="flex size-9 items-center justify-center rounded-full border border-line-strong bg-accent-soft font-mono text-xs font-bold text-accent transition hover:border-accent"
       >
         {initials(name)}
       </button>
       {open && (
         <div
           role="menu"
-          className="absolute top-11 right-0 z-50 flex w-64 flex-col gap-1 rounded-xl border border-line-strong bg-[#12102c]/95 p-2 text-sm shadow-xl backdrop-blur-xl"
+          className="absolute top-11 right-0 z-50 flex w-64 flex-col gap-1 rounded-xl border border-line-strong bg-surface-strong p-2 text-sm shadow-xl"
         >
           <div className="flex flex-col border-b border-line px-2 pt-1 pb-2">
             <span className="font-semibold">{name}</span>

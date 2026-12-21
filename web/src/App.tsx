@@ -51,9 +51,9 @@ export function App() {
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4">
       <header className="sticky top-0 z-40 pt-3">
-        <div className="glass flex items-center justify-between gap-3 rounded-2xl px-3 py-2 sm:px-4">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-bg/95 px-3 py-2 sm:px-4">
           <a href="/" className="flex items-center gap-2.5" aria-label="Bepi Guestbook, về đầu trang">
-            <img src="/favicon.svg" alt="" className="size-8 drop-shadow-[0_0_10px_rgb(167_139_250/0.6)]" />
+            <img src="/favicon.svg" alt="" className="size-8" />
             <span className="font-display text-base font-bold tracking-tight">Guestbook</span>
           </a>
           <AuthControls isModerator={isModerator} />

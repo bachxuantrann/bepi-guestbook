@@ -13,8 +13,8 @@ interface Props {
  */
 export function Outage({ statusUrl, retrying, onRetry }: Props) {
   return (
-    <section role="alert" className="glass flex flex-col items-center gap-4 rounded-2xl px-6 py-12 text-center">
-      <span className="flex size-14 items-center justify-center rounded-2xl border border-danger/40 bg-danger/10">
+    <section role="alert" className="glass flex flex-col items-center gap-4 rounded-xl px-6 py-12 text-center">
+      <span className="flex size-14 items-center justify-center rounded-xl border border-danger/40 bg-danger/10">
         <ServerOffIcon className="size-7 text-danger" aria-hidden="true" />
       </span>
       <h2 className="text-2xl font-bold">Guestbook đang tạm dừng</h2>

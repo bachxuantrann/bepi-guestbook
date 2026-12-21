@@ -57,7 +57,7 @@ export function Pagination({
             onClick={() => onChange(p)}
             className={`${button} font-mono ${
               p === page
-                ? 'border-transparent bg-gradient-to-r from-accent-strong to-pink font-semibold text-white shadow-[0_0_14px_rgb(124_108_255/0.4)]'
+                ? 'border-transparent bg-accent font-semibold text-accent-ink'
                 : 'border-line bg-sunk text-muted hover:border-line-strong hover:text-fg'
             }`}
           >

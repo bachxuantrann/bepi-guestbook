@@ -49,7 +49,7 @@ export function MessageList({
   }
   if (messages.isError) {
     return (
-      <div role="alert" className="glass rounded-2xl p-5 text-sm">
+      <div role="alert" className="glass rounded-xl p-5 text-sm">
         <p className="font-semibold">Không tải được lưu bút</p>
         <p className="mt-1 text-muted">{messages.error.message}</p>
         <button type="button" className="btn-ghost mt-3" onClick={() => void messages.refetch()}>
@@ -60,7 +60,7 @@ export function MessageList({
   }
   if (messages.data.totalItems === 0) {
     return (
-      <div className="glass flex flex-col items-center gap-2 rounded-2xl p-10 text-center text-muted">
+      <div className="glass flex flex-col items-center gap-2 rounded-xl p-10 text-center text-muted">
         <MessageSquareIcon className="size-8 text-accent" />
         <p>Chưa có lời nhắn nào. Bạn là người đầu tiên?</p>
       </div>
@@ -104,7 +104,7 @@ function MessageCard({ message }: { message: Message }) {
   const moderating = !message.mine
 
   return (
-    <li className={`glass rounded-2xl p-4 ${message.mine ? 'border-line-strong' : ''}`}>
+    <li className={`glass rounded-xl p-4 ${message.mine ? 'border-line-strong' : ''}`}>
       <div className="flex items-start gap-3">
         <span
           aria-hidden

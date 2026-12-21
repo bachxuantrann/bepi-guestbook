@@ -36,7 +36,7 @@ export function Composer({ onPosted }: { onPosted: () => void }) {
 
   if (!auth.isAuthenticated) {
     return (
-      <div className="glass mb-8 flex flex-col items-start gap-3 rounded-2xl p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="glass mb-8 flex flex-col items-start gap-3 rounded-xl p-5 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted">Đăng nhập để để lại lời nhắn. Chưa có tài khoản thì đăng ký ngay ở trang đăng nhập.</p>
         <button
           type="button"
@@ -55,7 +55,7 @@ export function Composer({ onPosted }: { onPosted: () => void }) {
   const failed = post.error && !(post.error instanceof ApiError && post.error.errors.content) ? post.error.message : null
 
   return (
-    <form onSubmit={form.handleSubmit((values) => post.mutate(values))} className="glass mb-8 rounded-2xl p-4 sm:p-5" noValidate>
+    <form onSubmit={form.handleSubmit((values) => post.mutate(values))} className="glass mb-8 rounded-xl p-4 sm:p-5" noValidate>
       <label htmlFor="content" className="mb-2 block text-sm font-semibold">
         Lời nhắn của bạn
       </label>

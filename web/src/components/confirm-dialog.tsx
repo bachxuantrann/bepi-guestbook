@@ -53,7 +53,7 @@ export function ConfirmDialog({
         // Bấm ra ngoài hộp (vào nền mờ) thì đóng
         if (e.target === e.currentTarget) requestClose()
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line-strong bg-bg p-0 text-fg shadow-[0_0_40px_rgb(124_108_255/0.25)] backdrop:bg-black/60 backdrop:backdrop-blur-sm open:animate-[dialog-in_150ms_ease-out]"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-line-strong bg-surface-strong p-0 text-fg shadow-2xl backdrop:bg-black/70 open:animate-[dialog-in_150ms_ease-out]"
     >
       <div className="p-5 sm:p-6">
         <div className="flex items-start gap-3">
