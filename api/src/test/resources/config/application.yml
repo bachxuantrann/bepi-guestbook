@@ -1,0 +1,5 @@
+# Chỉ có trong classpath của test, ghi đè lên application.yml chính.
+guestbook:
+  revocation:
+    # Test tự gọi RevocationPoller.poll(), không để lịch chạy ngầm gọi OnlyBepi
+    enabled: false

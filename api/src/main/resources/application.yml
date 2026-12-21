@@ -47,3 +47,13 @@ guestbook:
     api-client-id: guestbook-api
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5174}
+  revocation:
+    # Danh sách chặn và sự kiện tài khoản của OnlyBepi (docs/auth-rules.md mục 12 trong repo OnlyBepi)
+    enabled: true
+    api-url: ${ONLYBEPI_API_URL:http://127.0.0.1:8080}
+    token-url: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/token
+    client-id: ${guestbook.security.api-client-id}
+    # Secret của client guestbook-api; profile dev điền sẵn giá trị dev
+    client-secret: ${GUESTBOOK_API_CLIENT_SECRET:}
+    poll-interval: 10s
+    delete-delay: 1m

@@ -1,0 +1,5 @@
+# Profile dev: ./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"
+guestbook:
+  revocation:
+    # Secret dev, trùng infra/.env.example của OnlyBepi (không dùng trên VPS)
+    client-secret: ${GUESTBOOK_API_CLIENT_SECRET:dev-guestbook-api-secret}

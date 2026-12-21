@@ -19,10 +19,12 @@ Cần môi trường dev của OnlyBepi đang chạy (Postgres có database `gue
 
 ```powershell
 # API (trong api/)
-./mvnw spring-boot:run     # http://127.0.0.1:8081
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"   # http://127.0.0.1:8081, profile dev có secret dev của guestbook-api
 ./mvnw verify              # test (cần Docker cho Testcontainers) + kiểm tra format
 ./mvnw spotless:apply      # format code
 ```
+
+API tải danh sách chặn của OnlyBepi mỗi 10 giây (`GET /api/internal/revocations`, service account `guestbook-api`): token của người bị khoá, xoá hoặc "đăng xuất mọi thiết bị" bị 401, và khi nhận `user.deleted` thì xoá lời nhắn của người đó sau 1 phút. Trên VPS đặt `GUESTBOOK_API_CLIENT_SECRET` và `ONLYBEPI_API_URL`.
 
 ```powershell
 # Web (trong web/), cần Node >= 24 và pnpm

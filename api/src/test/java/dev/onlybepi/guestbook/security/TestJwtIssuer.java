@@ -120,6 +120,12 @@ public final class TestJwtIssuer implements AutoCloseable {
             return this;
         }
 
+        /** Thời điểm phát token (iat), để thử danh sách chặn. */
+        public TokenBuilder issuedAt(Instant issuedAt) {
+            claims.issueTime(Date.from(issuedAt)).expirationTime(Date.from(issuedAt.plus(Duration.ofMinutes(5))));
+            return this;
+        }
+
         public TokenBuilder signedWithForeignKey() {
             foreignSignature = true;
             return this;

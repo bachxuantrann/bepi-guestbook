@@ -1,5 +1,7 @@
 package dev.onlybepi.guestbook.security;
 
+import dev.onlybepi.guestbook.revocation.RevocationList;
+import dev.onlybepi.guestbook.revocation.RevokedSubjectFilter;
 import jakarta.validation.constraints.NotBlank;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +19,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -40,7 +43,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, KeycloakRoleConverter roles) throws Exception {
+    SecurityFilterChain apiSecurity(HttpSecurity http, KeycloakRoleConverter roles, RevocationList revocations)
+            throws Exception {
         JwtAuthenticationConverter jwtConverter = new JwtAuthenticationConverter();
         jwtConverter.setJwtGrantedAuthoritiesConverter(roles);
 
@@ -64,8 +68,12 @@ public class SecurityConfig {
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter))
                         .authenticationEntryPoint(problemEntryPoint())
                         .accessDeniedHandler(problemAccessDenied()))
-                .exceptionHandling(e ->
-                        e.authenticationEntryPoint(problemEntryPoint()).accessDeniedHandler(problemAccessDenied()));
+                .exceptionHandling(
+                        e -> e.authenticationEntryPoint(problemEntryPoint()).accessDeniedHandler(problemAccessDenied()))
+                // Người bị khoá, xoá, đăng xuất mọi thiết bị ở OnlyBepi: token cũ bị 401 trong khoảng 10 giây
+                .addFilterAfter(
+                        new RevokedSubjectFilter(revocations, problemEntryPoint()),
+                        BearerTokenAuthenticationFilter.class);
         return http.build();
     }
 
