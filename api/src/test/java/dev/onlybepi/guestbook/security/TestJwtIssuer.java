@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -68,6 +69,11 @@ public final class TestJwtIssuer implements AutoCloseable {
         return builder(sub).realmRoles(realmRoles).sign();
     }
 
+    /** Người đã được mời vào Guestbook. */
+    public String memberToken(String sub) {
+        return builder(sub).realmRoles("user").clientRoles(AUDIENCE, "member").sign();
+    }
+
     public TokenBuilder builder(String sub) {
         return new TokenBuilder(sub);
     }
@@ -95,13 +101,17 @@ public final class TestJwtIssuer implements AutoCloseable {
                     .claim("name", "Test " + sub);
         }
 
+        /** Gọi nhiều lần để có role ở nhiều client. */
+        private final Map<String, Object> resourceAccess = new HashMap<>();
+
         public TokenBuilder realmRoles(String... roles) {
             claims.claim("realm_access", Map.of("roles", List.of(roles)));
             return this;
         }
 
         public TokenBuilder clientRoles(String client, String... roles) {
-            claims.claim("resource_access", Map.of(client, Map.of("roles", List.of(roles))));
+            resourceAccess.put(client, Map.of("roles", List.of(roles)));
+            claims.claim("resource_access", resourceAccess);
             return this;
         }
 

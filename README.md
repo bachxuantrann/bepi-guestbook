@@ -1,6 +1,6 @@
 # Bepi Guestbook
 
-Lưu bút của [OnlyBepi](https://github.com/bachxuantrann/onlyBepi): ai cũng đọc được, đăng nhập bằng tài khoản OnlyBepi để để lại lời nhắn.
+Lưu bút của [OnlyBepi](https://github.com/bachxuantrann/onlyBepi): chỉ người được mời vào được, đăng nhập bằng tài khoản OnlyBepi để đọc và để lại lời nhắn.
 
 Đây là pet project đầu tiên **cắm vào hệ thống đăng nhập chung** của OnlyBepi (giai đoạn 2.5 trong roadmap của OnlyBepi). Mục đích chính là chứng minh mô hình tích hợp chạy được:
 
@@ -37,12 +37,14 @@ pnpm check                 # kiểm tra kiểu
 
 | Endpoint | Ai gọi được | Ghi chú |
 |---|---|---|
-| `GET /api/public/messages?page=&size=` | Ai cũng được | Phân trang, mới nhất trước. `page` đếm từ 1, `size` 1–50 (mặc định 10). Trả `{ items, page, size, totalItems, totalPages }`. Gửi kèm token thì có `mine`, `canDelete` đúng với người xem |
-| `POST /api/messages` | Đã đăng nhập | `{ "content": "..." }`, 1–500 ký tự. Tên người viết lấy từ token |
-| `DELETE /api/messages/{id}` | Chủ lời nhắn, client role `moderator` của `guestbook-api`, hoặc realm role `admin` | Không đủ quyền thì trả **404** như không tồn tại |
-| `GET /api/me` | Đã đăng nhập | `sub`, tên, email, role |
+| `GET /api/messages?page=&size=` | Người được mời | Phân trang, mới nhất trước. `page` đếm từ 1, `size` 1–50 (mặc định 10). Trả `{ items, page, size, totalItems, totalPages }`. `mine`, `canDelete` tính theo người xem |
+| `POST /api/messages` | Người được mời | `{ "content": "..." }`, 1–500 ký tự. Tên người viết lấy từ token |
+| `DELETE /api/messages/{id}` | Người được mời và là chủ lời nhắn, client role `moderator` của `guestbook-api`, hoặc realm role `admin` | Không đủ quyền thì trả **404** như không tồn tại |
+| `GET /api/me` | Mọi tài khoản đã đăng nhập | `sub`, tên, email, role |
 | `GET /actuator/health` | Ai cũng được | |
 | `/swagger-ui.html`, `/v3/api-docs` | Realm role `admin` | |
+
+**Người được mời** là người có client role `member` của `guestbook-api`; realm role `admin` luôn vào được. Người chưa được mời đăng nhập được nhưng API trả 403 và web hiện màn hình "Bạn chưa được mời".
 
 Lỗi trả về dạng `ProblemDetail`. Không token, sai chữ ký, hết hạn, sai `iss` hoặc `aud` → 401; thiếu role → 403.
 
@@ -51,9 +53,9 @@ Lỗi trả về dạng `ProblemDetail`. Không token, sai chữ ký, hết hạ
 | Client | Kiểu | Ghi chú |
 |---|---|---|
 | `guestbook-web` | Public, PKCE S256 | Redirect `http://localhost:5174/*`, mapper Audience `guestbook-api` |
-| `guestbook-api` | Confidential, chỉ service account | Audience của token, chứa client role `moderator`; service account có `revocation-read` trên `onlybepi-api` (dùng ở giai đoạn 3) |
+| `guestbook-api` | Confidential, chỉ service account | Audience của token, chứa client role `member`, `moderator`; service account có `revocation-read` trên `onlybepi-api` (dùng ở giai đoạn 3) |
 
-Cho ai đó quyền kiểm duyệt: gán client role `moderator` của `guestbook-api` cho người đó.
+Mời người, hoặc cho ai đó quyền kiểm duyệt (`moderator`): Console của OnlyBepi, trang project Guestbook, tab **Người dùng**. Có hiệu lực chậm nhất sau 5 phút.
 
 ## Biến môi trường
 

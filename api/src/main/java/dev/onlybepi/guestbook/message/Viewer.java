@@ -18,11 +18,8 @@ record Viewer(String sub, String displayName, boolean moderator) {
 
     private static final Set<String> MODERATOR_ROLES = Set.of("ROLE_admin", "ROLE_moderator");
 
-    /** Null khi chưa đăng nhập (endpoint công khai). */
     static Viewer from(Authentication authentication) {
-        if (!(authentication instanceof JwtAuthenticationToken token)) {
-            return null;
-        }
+        JwtAuthenticationToken token = (JwtAuthenticationToken) authentication;
         Jwt jwt = token.getToken();
         String name =
                 firstNonBlank(jwt.getClaimAsString("name"), jwt.getClaimAsString("preferred_username"), "Ẩn danh");

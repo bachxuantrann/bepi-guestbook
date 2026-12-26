@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { hasAuthParams, useAuth } from 'react-oidc-context'
 import { AuthControls } from './components/auth-controls'
 import { Composer } from './components/composer'
+import { InviteGate, useMe } from './components/invite-gate'
 import { MessageList } from './components/message-list'
 import { Outage } from './components/outage'
-import { checkServer, meApi } from './lib/api'
+import { checkServer } from './lib/api'
 import { clearSigninRetry, shouldRetrySignin, signinErrorMessage, userManager } from './lib/auth'
 import { usePageParam } from './lib/use-page-param'
 
@@ -14,15 +15,20 @@ const SHOWCASE_URL = (import.meta.env.VITE_SHOWCASE_URL ?? 'http://localhost:432
 export function App() {
   const auth = useAuth()
   const silentTried = useRef(false)
+  const [checkingSession, setCheckingSession] = useState(true)
   const [page, setPage] = usePageParam()
 
   // Mở trang: hỏi Keycloak ngầm (iframe, prompt=none). Đã đăng nhập ở app OnlyBepi khác thì có người dùng ngay.
   useEffect(() => {
-    if (silentTried.current || auth.isLoading || auth.isAuthenticated || hasAuthParams()) return
+    if (silentTried.current || auth.isLoading) return
     silentTried.current = true
-    userManager.signinSilent().catch(() => {
-      // login_required: chưa đăng nhập, vẫn xem được lưu bút
-    })
+    if (auth.isAuthenticated || hasAuthParams()) return setCheckingSession(false)
+    userManager
+      .signinSilent()
+      .catch(() => {
+        // login_required: chưa đăng nhập, InviteGate hiện nút Đăng nhập
+      })
+      .finally(() => setCheckingSession(false))
   }, [auth.isLoading, auth.isAuthenticated])
 
   // Code trả về tab không có state (ví dụ link xác minh email mở tab mới): chuyển hướng lại một lần
@@ -45,7 +51,7 @@ export function App() {
   })
 
   const sub = auth.user?.profile.sub ?? null
-  const me = useQuery({ queryKey: ['me', sub], queryFn: meApi.get, enabled: !!sub, staleTime: 60_000 })
+  const me = useMe()
   const isModerator = !!me.data?.roles.some((r) => r === 'moderator' || r === 'admin')
 
   return (
@@ -67,7 +73,7 @@ export function App() {
             Ghé qua thì <span className="text-gradient">để lại một lời chào.</span>
           </h1>
           <p className="mt-3 max-w-xl text-muted">
-            Ai cũng đọc được. Muốn viết thì đăng nhập bằng tài khoản OnlyBepi, một tài khoản dùng cho mọi project
+            Lưu bút dành cho người được mời. Đăng nhập bằng tài khoản OnlyBepi, một tài khoản dùng cho mọi project
             trong lab.
           </p>
         </section>
@@ -85,10 +91,10 @@ export function App() {
             onRetry={() => void server.refetch()}
           />
         ) : (
-          <>
+          <InviteGate checkingSession={checkingSession}>
             <Composer onPosted={() => setPage(1)} />
             <MessageList viewerKey={sub} page={page} onPageChange={setPage} />
-          </>
+          </InviteGate>
         )}
       </main>
 

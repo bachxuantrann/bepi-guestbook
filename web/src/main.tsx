@@ -21,10 +21,25 @@ const recheckServerOn = (error: Error, queryKey?: readonly unknown[]) => {
   void queryClient.invalidateQueries({ queryKey: [SERVER_KEY] })
 }
 
+/** 403: có thể vừa bị gỡ lời mời. Hỏi lại /api/me để InviteGate hiện đúng màn hình. */
+const recheckInviteOn = (error: Error) => {
+  if (error instanceof ApiError && error.status === 403) void queryClient.invalidateQueries({ queryKey: ['me'] })
+}
+
 const queryClient: QueryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } },
-  queryCache: new QueryCache({ onError: (error, query) => recheckServerOn(error, query.queryKey) }),
-  mutationCache: new MutationCache({ onError: (error) => recheckServerOn(error) }),
+  queryCache: new QueryCache({ 
+    onError: (error, query) => {
+      recheckServerOn(error, query.queryKey)
+      if (query.queryKey[0] !== 'me') recheckInviteOn(error)
+    },
+  }),
+  mutationCache: new MutationCache({ 
+    onError: (error) => {
+      recheckServerOn(error)
+      recheckInviteOn(error)
+    },
+  }),
 })
 
 createRoot(document.getElementById('root')!).render(

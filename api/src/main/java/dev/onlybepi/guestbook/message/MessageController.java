@@ -23,10 +23,9 @@ class MessageController {
     private final MessageService service;
 
     /**
-     * Công khai, phân trang ({@code page} đếm từ 1, {@code size} 1–50). Gửi kèm token (không bắt buộc) thì
-     * biết lời nhắn nào của mình, nào xoá được.
+     * Phân trang ({@code page} đếm từ 1, {@code size} 1–50), kèm lời nhắn nào của người đang xem, nào xoá được.
      */
-    @GetMapping("/api/public/messages")
+    @GetMapping("/api/messages")
     MessagePage list(
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size,

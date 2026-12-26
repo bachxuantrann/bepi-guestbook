@@ -32,8 +32,8 @@ class MessageDtos {
     record MessageView(Long id, String authorName, String content, Instant createdAt, boolean mine, boolean canDelete) {
 
         static MessageView of(Message message, Viewer viewer) {
-            boolean mine = viewer != null && viewer.sub().equals(message.getOwnerId());
-            boolean canDelete = viewer != null && viewer.canDelete(message);
+            boolean mine = viewer.sub().equals(message.getOwnerId());
+            boolean canDelete = viewer.canDelete(message);
             return new MessageView(
                     message.getId(),
                     message.getAuthorName(),

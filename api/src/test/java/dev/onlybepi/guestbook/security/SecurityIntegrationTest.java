@@ -2,6 +2,7 @@ package dev.onlybepi.guestbook.security;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import dev.onlybepi.guestbook.TestcontainersConfiguration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -53,8 +55,7 @@ class SecurityIntegrationTest {
     // --- Công khai ---
 
     @Test
-    void publicEndpointsNeedNoToken() throws Exception {
-        mvc.perform(get("/api/public/messages")).andExpect(status().isOk());
+    void healthNeedsNoToken() throws Exception {
         mvc.perform(get("/actuator/health")).andExpect(status().isOk());
     }
 
@@ -127,8 +128,42 @@ class SecurityIntegrationTest {
     }
 
     @Test
-    void validTokenCanPost() throws Exception {
-        mvc.perform(postMessage().with(bearer(keycloak.token("alice", "user")))).andExpect(status().isCreated());
+    void invitedUserCanReadAndPost() throws Exception {
+        String member = keycloak.memberToken("alice");
+        mvc.perform(postMessage().with(bearer(member))).andExpect(status().isCreated());
+        mvc.perform(get("/api/messages").with(bearer(member))).andExpect(status().isOk());
+    }
+
+    /** Đăng nhập được nhưng chưa được mời: không đọc, không viết, không xoá; vẫn hỏi được /api/me. */
+    @Test
+    void userWithoutInvitationIsForbidden() throws Exception {
+        String moderatorOnly = keycloak.builder("mod")
+                .realmRoles("user")
+                .clientRoles("guestbook-api", "moderator")
+                .sign();
+        String memberOfAnotherProject = keycloak.builder("eve")
+                .realmRoles("user")
+                .clientRoles("other-api", "member")
+                .sign();
+        for (String token : List.of(keycloak.token("eve", "user"), moderatorOnly, memberOfAnotherProject)) {
+            mvc.perform(get("/api/messages").with(bearer(token)))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.status").value(403));
+            mvc.perform(postMessage().with(bearer(token))).andExpect(status().isForbidden());
+            mvc.perform(delete("/api/messages/1").with(bearer(token))).andExpect(status().isForbidden());
+            mvc.perform(get("/api/me").with(bearer(token))).andExpect(status().isOk());
+        }
+    }
+
+    @Test
+    void readingWithoutTokenIs401() throws Exception {
+        mvc.perform(get("/api/messages")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void adminNeedsNoInvitation() throws Exception {
+        mvc.perform(get("/api/messages").with(bearer(keycloak.token("bach", "admin", "user"))))
+                .andExpect(status().isOk());
     }
 
     /** /api/me đọc client role của chính guestbook-api; role của client khác bị bỏ qua. */

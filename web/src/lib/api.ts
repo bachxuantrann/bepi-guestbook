@@ -82,8 +82,7 @@ function messageFor(status: number, problem: Problem | null): string {
 }
 
 /**
- * Chỗ duy nhất gắn `Authorization: Bearer`. Có token thì luôn gửi (kể cả endpoint công khai, để API biết
- * lời nhắn nào của mình). API trả 401 thì lấy token mới một lần rồi thử lại; vẫn 401 thì coi như đã đăng xuất.
+ * Chỗ duy nhất gắn `Authorization: Bearer`. Có token thì luôn gửi (API cần biết ai đang xem). API trả 401 thì lấy token mới một lần rồi thử lại; vẫn 401 thì coi như đã đăng xuất.
  */
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const send = (token: string | null) => {
@@ -112,7 +111,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const messagesApi = {
-  list: (page: number) => request<MessagePage>(`/api/public/messages?page=${page}&size=${PAGE_SIZE}`),
+  list: (page: number) => request<MessagePage>(`/api/messages?page=${page}&size=${PAGE_SIZE}`),
   post: (content: string) => request<Message>('/api/messages', { method: 'POST', body: JSON.stringify({ content }) }),
   remove: (id: number) => request<void>(`/api/messages/${id}`, { method: 'DELETE' }),
 }

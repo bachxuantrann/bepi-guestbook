@@ -78,8 +78,8 @@ class RevocationIntegrationTest {
     void revokedTokensAreRejectedAndDeletedUsersLoseTheirMessages() throws Exception {
         String gone = "user-" + UUID.randomUUID();
         String other = "user-" + UUID.randomUUID();
-        String goneToken = keycloak.token(gone, "user");
-        String otherToken = keycloak.token(other, "user");
+        String goneToken = keycloak.memberToken(gone);
+        String otherToken = keycloak.memberToken(other);
         postMessage(goneToken, "Lời nhắn sẽ bị xoá");
         postMessage(otherToken, "Lời nhắn ở lại");
 

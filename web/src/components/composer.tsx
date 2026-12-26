@@ -1,8 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { LoaderCircleIcon, LogInIcon, SendIcon } from 'lucide-react'
+import { LoaderCircleIcon, SendIcon } from 'lucide-react'
 import { useForm } from 'react-hook-form'
-import { useAuth } from 'react-oidc-context'
 import { z } from 'zod'
 import { ApiError, messagesApi } from '../lib/api'
 
@@ -13,9 +12,8 @@ const schema = z.object({
 })
 type FormValues = z.infer<typeof schema>
 
-/** Ô viết lời nhắn. Chưa đăng nhập thì mời đăng nhập. Gửi xong gọi `onPosted` (về trang 1 để thấy lời nhắn mới). */
+/** Ô viết lời nhắn (chỉ hiện với người được mời). Gửi xong gọi `onPosted` (về trang 1 để thấy lời nhắn mới). */
 export function Composer({ onPosted }: { onPosted: () => void }) {
-  const auth = useAuth()
   const queryClient = useQueryClient()
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: { content: '' } })
   const length = form.watch('content').length
@@ -33,23 +31,6 @@ export function Composer({ onPosted }: { onPosted: () => void }) {
       }
     },
   })
-
-  if (!auth.isAuthenticated) {
-    return (
-      <div className="glass mb-8 flex flex-col items-start gap-3 rounded-xl p-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">Đăng nhập để để lại lời nhắn. Chưa có tài khoản thì đăng ký ngay ở trang đăng nhập.</p>
-        <button
-          type="button"
-          className="btn-primary shrink-0"
-          disabled={auth.isLoading || !!auth.activeNavigator}
-          onClick={() => void auth.signinRedirect()}
-        >
-          <LogInIcon className="size-4" />
-          Đăng nhập để viết
-        </button>
-      </div>
-    )
-  }
 
   const error = form.formState.errors.content?.message
   const failed = post.error && !(post.error instanceof ApiError && post.error.errors.content) ? post.error.message : null

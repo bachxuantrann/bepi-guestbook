@@ -8,7 +8,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ProblemDetail;
@@ -55,16 +54,17 @@ public class SecurityConfig {
                         // Công khai: khai báo rõ từng cái
                         .requestMatchers("/actuator/health", "/actuator/health/**")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/public/**")
-                        .permitAll()
                         .requestMatchers("/error")
                         .permitAll()
                         // Chỉ admin
                         .requestMatchers("/actuator/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**")
                         .hasRole("admin")
-                        // Còn lại: phải đăng nhập
+                        // Mọi tài khoản: frontend cần biết người này đã được mời chưa
+                        .requestMatchers("/api/me")
+                        .authenticated()
+                        // Còn lại: chỉ người được mời (client role member, admin OnlyBepi gán trong Console)
                         .anyRequest()
-                        .authenticated())
+                        .hasAnyRole("member", "admin"))
                 .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(jwtConverter))
                         .authenticationEntryPoint(problemEntryPoint())
                         .accessDeniedHandler(problemAccessDenied()))
@@ -91,7 +91,10 @@ public class SecurityConfig {
         BearerTokenAccessDeniedHandler bearer = new BearerTokenAccessDeniedHandler();
         return (request, response, ex) -> {
             bearer.handle(request, response, ex);
-            writeProblem(response, HttpStatus.FORBIDDEN, "Bạn không có quyền làm việc này");
+            writeProblem(
+                    response,
+                    HttpStatus.FORBIDDEN,
+                    "Bạn không có quyền làm việc này, hoặc chưa được mời vào Guestbook");
         };
     }
 
